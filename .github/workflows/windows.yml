@@ -12,10 +12,10 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
         with:
           python-version: "3.12"
       - name: Install using the Windows launcher
@@ -26,20 +26,5 @@ jobs:
         run: echo 0| windows.cmd
       - name: Offline tests including Windows credentials and startup definition
         run: .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-      - name: Start the actual offline server
-        shell: pwsh
-        run: |
-          $server = Start-Process .\.venv\Scripts\python.exe -ArgumentList 'app.py','--offline' -PassThru
-          try {
-            for ($i=0; $i -lt 30; $i++) {
-              if ($server.HasExited) { throw "Server exited early" }
-              try {
-                $state = Invoke-RestMethod http://127.0.0.1:18626/api/state -TimeoutSec 3
-                break
-              } catch { Start-Sleep -Seconds 1 }
-            }
-            if ($state.rows.Count -lt 3000 -or $state.bot.connected) { throw "Unexpected offline state" }
-            Write-Host "Loaded $($state.rows.Count) stocks"
-          } finally {
-            if (-not $server.HasExited) { Stop-Process -Id $server.Id }
-          }
+      - name: Exercise background startup and shutdown on the disposable runner
+        run: .\.venv\Scripts\python.exe .github\windows_smoke.py
