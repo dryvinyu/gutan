@@ -114,7 +114,9 @@ def background(enable):
     user, domain, _ = win32security.LookupAccountSid(None, win32security.ConvertStringSidToSid(sid))
     account = f"{domain}\\{user}" if domain else user
     registered = folder.RegisterTaskDefinition(name, job, 6, account, pythoncom.Empty, 3)
-    registered.Run(pythoncom.Empty)
+    # Start by registered name, without passing COM argument variants to a parameterless job.
+    scheduler = Path(os.environ["SystemRoot"]) / "System32" / "schtasks.exe"
+    subprocess.run([str(scheduler), "/Run", "/TN", name], check=True)
     print("已设置当前账户登录后启动，正在等待本机网页就绪…")
     from urllib.request import urlopen
 
