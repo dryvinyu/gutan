@@ -84,6 +84,8 @@ def scheduler_error(err):
 def background(enable):
     from win32com.client import Dispatch
     import pywintypes
+    import pythoncom
+    import win32security
 
     service = Dispatch("Schedule.Service")
     service.Connect()
@@ -108,8 +110,11 @@ def background(enable):
         print("已取消登录启动。手动启动的前台窗口仍需按 Ctrl+C 退出。")
         return
     job = definition(service, sid)
-    registered = folder.RegisterTaskDefinition(name, job, 6, sid, "", 3)
-    registered.Run("")
+    # The registration API expects an account name here. A SID is valid in the task XML.
+    user, domain, _ = win32security.LookupAccountSid(None, win32security.ConvertStringSidToSid(sid))
+    account = f"{domain}\\{user}" if domain else user
+    registered = folder.RegisterTaskDefinition(name, job, 6, account, pythoncom.Empty, 3)
+    registered.Run(pythoncom.Empty)
     print("已设置当前账户登录后启动，正在等待本机网页就绪…")
     from urllib.request import urlopen
 
@@ -123,7 +128,7 @@ def background(enable):
         except OSError:
             pass
         time.sleep(1)
-    print("已登记任务，但未检测到股探网页。请选 5 停用，再选 1 查看启动信息。")
+    print(f"已登记任务，但未检测到股探网页（代码 {registered.LastTaskResult & 0xFFFFFFFF:#x}）。请选 5 停用，再选 1 查看启动信息。")
 
 
 def main():
