@@ -13,6 +13,15 @@ import windows_setup
 
 
 class WindowsTests(unittest.TestCase):
+    def test_scheduler_missing_task_direct_or_wrapped(self):
+        for err in (
+            Mock(hresult=-2147024894, excepinfo=None),
+            Mock(hresult=-2147352567, excepinfo=(0, None, None, None, 0, -2147024894)),
+        ):
+            self.assertEqual(windows_setup.scheduler_error(err), 0x80070002)
+        denied = Mock(hresult=-2147352567, excepinfo=(0, None, None, None, 0, -2147024891))
+        self.assertEqual(windows_setup.scheduler_error(denied), 0x80070005)
+
     def test_task_only_for_interactive_owner(self):
         service = Mock()
         job = windows_setup.definition(service, "S-1-test")

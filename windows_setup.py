@@ -72,6 +72,15 @@ def definition(service, sid):
     return job
 
 
+def scheduler_error(err):
+    # IDispatch can wrap the actual status in EXCEPINFO.scode.
+    code = err.hresult & 0xFFFFFFFF
+    info = getattr(err, "excepinfo", None)
+    if code == 0x80020009 and info and len(info) > 5 and info[5]:
+        code = info[5] & 0xFFFFFFFF
+    return code
+
+
 def background(enable):
     from win32com.client import Dispatch
     import pywintypes
@@ -84,7 +93,7 @@ def background(enable):
     try:
         old = folder.GetTask(name)
     except pywintypes.com_error as err:
-        if err.hresult & 0xFFFFFFFF != 0x80070002:
+        if scheduler_error(err) != 0x80070002:
             raise
         old = None
     if old is not None:
@@ -93,7 +102,8 @@ def background(enable):
             raise ValueError("检测到同名任务来自其他目录，请先在原目录关闭后台。")
     if not enable:
         if old is not None:
-            old.Stop(0)
+            if old.State in (2, 4):
+                old.Stop(0)
             folder.DeleteTask(name, 0)
         print("已取消登录启动。手动启动的前台窗口仍需按 Ctrl+C 退出。")
         return
