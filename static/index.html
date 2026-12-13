@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>股探 · 主板观察台</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="frame header">
+        <button data-do="home" class="brand"><img src="/mark.svg" alt="" />股探<span>GUTAN</span></button>
+        <nav id="nav" aria-label="主菜单"></nav>
+        <div class="search">
+          <i data-icon="search"></i
+          ><input
+            id="search"
+            type="search"
+            autocomplete="off"
+            placeholder="股票代码 / 名称"
+            aria-label="搜索股票"
+          /><kbd>/</kbd>
+          <div id="hits" hidden></div>
+        </div>
+        <button id="openSettings" data-do="settings" class="icon" title="偏好设置" aria-label="偏好设置">
+          <i data-icon="settings"></i>
+        </button>
+      </div>
+    </header>
+    <main class="frame">
+      <section class="heading">
+        <div class="group">
+          <h1 id="title">市场总览</h1>
+          <span id="session"></span>
+        </div>
+        <div class="group tools">
+          <span id="time"></span><button data-do="refresh" id="refresh"><i data-icon="refresh"></i>刷新</button
+          ><button data-do="chat" class="accent"><i data-icon="spark"></i>问股探</button>
+        </div>
+      </section>
+      <div id="warning"></div>
+      <div id="page"><div class="empty">正在读取本地行情…</div></div>
+      <footer><span id="source"></span><span>仅供个人研究 · 无下单功能</span></footer>
+    </main>
+    <dialog id="modal"><div id="dialog"></div></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="/charts.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install using the Windows launcher
+        shell: cmd
+        run: call windows.cmd install
+      - name: Verify the menu
+        shell: cmd
+        run: echo 0| windows.cmd
+      - name: Offline tests including Windows credentials and startup definition
+        run: .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+      - name: Start the actual offline server
+        shell: pwsh
+        run: |
+          $server = Start-Process .\.venv\Scripts\python.exe -ArgumentList 'app.py','--offline' -PassThru
+          try {
+            for ($i=0; $i -lt 30; $i++) {
+              if ($server.HasExited) { throw "Server exited early" }
+              try {
+                $state = Invoke-RestMethod http://127.0.0.1:18626/api/state -TimeoutSec 3
+                break
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if ($state.rows.Count -lt 3000 -or $state.bot.connected) { throw "Unexpected offline state" }
+            Write-Host "Loaded $($state.rows.Count) stocks"
+          } finally {
+            if (-not $server.HasExited) { Stop-Process -Id $server.Id }
+          }

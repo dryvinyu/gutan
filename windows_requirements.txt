@@ -1,0 +1,3 @@
+-r bot_requirements.txt
+tzdata
+pywin32>=306; sys_platform == "win32"
